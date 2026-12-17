@@ -135,19 +135,24 @@ function addRow(d=['',"","",'g',"",'g']){const id=++n;const r=document.createEle
 start.forEach(addRow);
 document.getElementById('add').onclick=()=>{addRow();rows.lastChild.querySelector('input').focus();calc()};
 document.addEventListener('input',calc);document.addEventListener('change',calc);
-const v=id=>parseFloat(document.getElementById(id).value)||0, f=x=>isFinite(x)?x.toFixed(2):'-', put=(id,x)=>document.getElementById(id).textContent=f(x);
-function calc(){let ing=0;
+const v=id=>parseFloat(document.getElementById(id).value), f=x=>isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}):'-', put=(id,x)=>document.getElementById(id).textContent=f(x);
+function calc(){let ing=0,out=0;
  for(const r of rows.children){const i=r.querySelectorAll('input'),s=r.querySelectorAll('select'),e=r.querySelector('.err');
-  const paid=parseFloat(i[1].value),size=parseFloat(i[2].value),used=parseFloat(i[3].value),pu=U[s[0].value],uu=U[s[1].value];let msg='';
+  const paid=parseFloat(i[1].value),size=parseFloat(i[2].value),used=parseFloat(i[3].value),pu=U[s[0].value],uu=U[s[1].value],nm=i[0].value.trim()||'This ingredient';let msg='';
   if([paid,size,used].every(x=>isNaN(x))){e.hidden=true;continue}
   if(isNaN(paid)||isNaN(size)||isNaN(used))msg='Fill in price, pack size and amount used.';
+  else if(paid<0||used<0)msg='Price and amount used cannot be below 0.';
   else if(size<=0)msg='Pack size must be more than 0.';
   else if(pu[0]!==uu[0])msg=`Pack unit (${s[0].value}) and amount unit (${s[1].value}) are different kinds. Use weight with weight, volume with volume.`;
-  e.textContent=msg;e.hidden=!msg;if(msg)continue;
-  ing+=paid/(size*pu[1])*used*uu[1]}
- const items=v('items'),pack=v('pack')*items,time=v('mins')/60*v('wage'),batch=ing+pack+time,per=items>0?batch/items:NaN;
- put('oIng',ing);put('oPack',pack);put('oTime',time);put('oBatch',batch);put('per',per);
+  if(msg){out++;e.textContent=msg+' '+nm+' is left out of the totals until this is fixed.';e.hidden=false;continue}
+  e.hidden=true;ing+=paid/(size*pu[1])*used*uu[1]}
+ const items=v('items'),pk=v('pack')||0,mn=v('mins')||0,wg=v('wage')||0;
+ const bad=!(items>=1&&Number.isInteger(items))?'Items per batch must be a whole number, 1 or more.':(pk<0||mn<0||wg<0)?'Packaging, time and hourly pay cannot be below 0.':'';
+ const pack=pk*(items||0),time=mn/60*wg,batch=ing+pack+time,per=bad?NaN:batch/items;
+ put('oIng',ing);put('oPack',bad?NaN:pack);put('oTime',time);put('oBatch',bad?NaN:batch);put('per',per);
  put('p30',per/0.7);put('p50',per/0.5);put('p70',per/0.3);
- document.getElementById('perNote').textContent=items>0?'Ingredients, packaging and your time':'Add how many items one batch makes'}
+ const note=document.getElementById('perNote');
+ note.textContent=bad||(out?`Incomplete: ${out} ingredient${out>1?'s':''} left out. Fix the red ${out>1?'rows':'row'} above.`:'Ingredients, packaging and your time');
+ note.style.color=bad||out?'#A3122A':'';note.style.fontWeight=bad||out?'650':''}
 calc();
 </script></body></html>
