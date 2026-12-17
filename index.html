@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Recipe Cost Calculator for Home Bakers (Cookies, Cakes, Cupcakes)</title>
+<meta name="description" content="Free recipe cost calculator for home bakers. Add what you paid and how much you used, then see the cost of one cookie or cupcake and what to charge. No sign-up.">
+<link rel="canonical" href="https://jicy0922-source.github.io/recipe-cost-calculator/">
+<meta property="og:title" content="Free Recipe Cost Calculator for Home Bakers"><meta property="og:description" content="See the real cost of one cookie, cupcake or slice, including your time and packaging, and what to charge. No sign-up.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://jicy0922-source.github.io/recipe-cost-calculator/"><meta property="og:image" content="https://jicy0922-source.github.io/recipe-cost-calculator/preview.png"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Recipe cost calculator for home bakers","url":"https://jicy0922-source.github.io/recipe-cost-calculator/","description":"Work out the cost of one baked item, including ingredients, packaging and your time, and see prices at 30, 50 and 70 percent margin.","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<style>
+@font-face{font-family:BG;src:url(display.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:NS;src:url(sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--ac:#1F5F5B;--ink:#20262A;--mut:#56616A;--line:#C9D3D2;--soft:#EEF4F3;--in:#FFF6D8}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 17px/1.55 NS,system-ui,sans-serif;color:var(--ink);background:#FBFCFC}
+main{max-width:1240px;margin:auto;padding:36px 22px 70px}
+h1{font:700 clamp(32px,4.6vw,52px)/1.06 BG,NS,sans-serif;letter-spacing:-.02em;color:var(--ac);max-width:15em}
+.lead{font-size:19px;color:var(--mut);margin:12px 0 28px;max-width:34em}
+h2{font:700 30px/1.15 BG,NS,sans-serif;letter-spacing:-.01em;color:var(--ac);margin:64px 0 12px}
+a{color:var(--ac);font-weight:650}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:30px;align-items:start}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:22px}
+label,.lb{display:block;font-weight:700;font-size:15px;margin-bottom:5px}
+.help{font-size:14px;color:var(--mut);margin-top:4px}
+input,select{width:100%;font:400 17px NS,sans-serif;padding:10px 8px;border:1.5px solid #7A858D;border-radius:10px;background:var(--in);color:var(--ink);min-width:0}
+input:focus,select:focus{outline:3px solid #8CC3BD;outline-offset:1px}
+.row{display:grid;grid-template-columns:1.7fr .8fr .7fr 1fr .8fr 1fr 34px;gap:8px;align-items:end;margin-bottom:10px}
+.row .x{height:44px;border:0;background:none;font-size:22px;color:var(--mut);cursor:pointer;border-radius:10px}
+.row .x:hover{background:var(--soft)}
+.row .err{grid-column:1/-1;color:#A3122A;font-size:14px;font-weight:650;margin-top:-4px}
+.hdr{display:grid;grid-template-columns:1.7fr .8fr .7fr 1fr .8fr 1fr 34px;gap:8px;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.add{margin:4px 0 18px;font:700 16px NS,sans-serif;color:var(--ac);background:var(--soft);border:1.5px dashed var(--ac);border-radius:10px;padding:10px 14px;cursor:pointer}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.res{position:sticky;top:16px}
+.big{font:700 54px/1 BG,NS,sans-serif;color:var(--ac);margin:4px 0 2px}
+.lines{margin:16px 0;border-top:1.5px solid var(--line)}
+.lines div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #E3E9E8}
+.lines b{font-variant-numeric:tabular-nums}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.prices div{background:var(--soft);border-radius:12px;padding:10px;text-align:center}
+.prices small{display:block;font-size:13px;color:var(--mut)}
+.prices b{font:700 24px BG,NS,sans-serif;color:var(--ink)}
+.note{font-size:14px;color:var(--mut);margin-top:12px}
+.pay{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:26px;margin-top:16px}
+.pay img{width:100%;border-radius:10px;border:1px solid var(--line)}
+.pay ul{margin:10px 0 18px 20px}.pay li{margin:4px 0}
+.btn{display:inline-block;background:var(--ac);color:#fff;text-decoration:none;font:700 18px NS,sans-serif;padding:13px 22px;border-radius:12px}
+.btn:active{transform:translateY(1px)}
+.mm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+.mm div{border-top:4px solid var(--ac);background:#fff;padding:14px 16px;border-radius:0 0 12px 12px}
+.faq{max-width:46em}.faq h3{font-size:18px;margin:20px 0 3px}
+footer{margin-top:60px;font-size:14px;color:var(--mut)}
+@media (max-width:900px){#app,.pay,.mm{grid-template-columns:1fr}.res{position:static}.grid4{grid-template-columns:1fr 1fr}
+ .hdr{display:none}.row{grid-template-columns:1fr 1fr;background:var(--soft);padding:10px;border-radius:12px}.row .nm{grid-column:1/-1}
+ .row label.m{display:block}}
+label.m{display:none;font-size:13px;color:var(--mut);margin-bottom:2px}
+</style></head><body><main>
+<h1>Free recipe cost calculator for home bakers</h1>
+<p class="lead">Type what you paid and how much you used. See what one cookie, cupcake or slice really costs, and what to charge.</p>
+
+<div id="app">
+ <section class="card" aria-label="Your recipe">
+  <label for="rname">Recipe</label><input id="rname" value="Chocolate chip cookies">
+  <p class="lb" style="margin-top:18px">Ingredients for one batch</p>
+  <div class="hdr"><span>Ingredient</span><span>Price you paid</span><span>Pack size</span><span>Unit</span><span>Amount used</span><span>Unit</span><span></span></div>
+  <div id="rows"></div>
+  <button class="add" id="add" type="button">+ Add ingredient</button>
+  <div class="grid4">
+   <div><label for="items">Items per batch</label><input id="items" type="number" min="1" step="1" value="24" inputmode="decimal"></div>
+   <div><label for="pack">Packaging per item</label><input id="pack" type="number" min="0" step="0.01" value="0.20" inputmode="decimal"><p class="help">Bag, box, sticker</p></div>
+   <div><label for="mins">Your time (minutes)</label><input id="mins" type="number" min="0" step="1" value="60" inputmode="decimal"><p class="help">Mix, bake, pack</p></div>
+   <div><label for="wage">Your hourly pay</label><input id="wage" type="number" min="0" step="0.5" value="18" inputmode="decimal"></div>
+  </div>
+ </section>
+ <aside class="card res" aria-live="polite">
+  <p class="lb">Cost of one item</p>
+  <p class="big" id="per">0.00</p>
+  <p class="help" id="perNote">Ingredients, packaging and your time</p>
+  <div class="lines">
+   <div><span>Ingredients</span><b id="oIng">0.00</b></div>
+   <div><span>Packaging</span><b id="oPack">0.00</b></div>
+   <div><span>Your time</span><b id="oTime">0.00</b></div>
+   <div><span>Whole batch</span><b id="oBatch">0.00</b></div>
+  </div>
+  <p class="lb">Price per item at a margin of</p>
+  <div class="prices"><div><small>30%</small><b id="p30">0.00</b></div><div><small>50%</small><b id="p50">0.00</b></div><div><small>70%</small><b id="p70">0.00</b></div></div>
+  <p class="note">Works with any currency. Nothing you type leaves this page.</p>
+ </aside>
+</div>
+
+<h2>Margin is not markup</h2>
+<div class="mm">
+ <div><b>Markup</b> is what you add on top of cost. Cost 1.00 plus 50% markup is a price of 1.50.</div>
+ <div><b>Margin</b> is what is left of the price. Sell at 1.50, keep 0.50, and your margin is 33%.</div>
+ <div>So for a <b>50% margin</b> you charge twice your cost: 2.00 for an item that costs 1.00.</div>
+</div>
+
+<h2>Have more than one recipe?</h2>
+<div class="pay">
+ <img src="sheet.png" alt="The Pricing tab of the Bakery Cost and Pricing Sheet with two example recipes" width="1200" height="760" loading="lazy">
+ <div>
+  <p>This calculator does one recipe at a time. The <b>Bakery Cost &amp; Pricing Sheet</b> keeps all of them together.</p>
+  <ul>
+   <li>Type each ingredient price once. Change it and every recipe updates.</li>
+   <li>Prices at three margins, plus boxes of 6 and 12.</li>
+   <li>Type how many batches you will bake. The shopping list adds itself up.</li>
+   <li>Flags a recipe in red if a unit does not match.</li>
+  </ul>
+  <a class="btn" href="https://jicy.gumroad.com/l/bakery-cost-sheet">Get the sheet, $12.90</a>
+  <p class="help" style="margin-top:8px">Excel file (.xlsx) with a short PDF guide. Works in Google Sheets.</p>
+ </div>
+</div>
+
+<section class="faq">
+<h2>Questions</h2>
+<h3>Can I use cups and spoons?</h3><p>Not here. A cup of flour and a cup of sugar weigh different amounts, so the calculator only uses weight, volume or count. Weigh it once, or use the amount on the package.</p>
+<h3>Which units work?</h3><p>g, kg, oz and lb for weight. ml, L and fl oz for volume. Each and dozen for things like eggs. The pack unit and the amount unit must be the same kind.</p>
+<h3>Why add my time?</h3><p>If you leave it out, the price only covers groceries. Many home bakers find they are working for very little once their hours are counted.</p>
+<h3>What does it save?</h3><p>Nothing. It runs in your browser and forgets everything when you close the page. Write your numbers down or use the sheet.</p>
+</section>
+<footer>Made by Jicy Prints. A planning aid, not tax or food-safety advice. <a href="https://jicy0922-source.github.io/">More free tools</a></footer>
+</main>
+<script>
+const U={g:['m',1],kg:['m',1000],oz:['m',28.3495],lb:['m',453.592],ml:['v',1],L:['v',1000],'fl oz':['v',29.5735],each:['c',1],dozen:['c',12]};
+const opts=s=>Object.keys(U).map(u=>`<option${u===s?' selected':''}>${u}</option>`).join('');
+const start=[['Butter',10,1,'kg',200,'g'],['All-purpose flour',4,2,'kg',400,'g'],['Granulated sugar',3,1,'kg',200,'g'],['Chocolate chips',6,500,'g',250,'g'],['Eggs',4.2,1,'dozen',2,'each']];
+const rows=document.getElementById('rows');let n=0;
+function addRow(d=['',"","",'g',"",'g']){const id=++n;const r=document.createElement('div');r.className='row';
+ r.innerHTML=`<div class="nm"><label class="m" for="a${id}">Ingredient</label><input id="a${id}" aria-label="Ingredient" value="${String(d[0]).replace(/"/g,'&quot;')}"></div>
+ <div><label class="m">Price you paid</label><input aria-label="Price you paid" type="number" min="0" step="0.01" inputmode="decimal" value="${d[1]}"></div>
+ <div><label class="m">Pack size</label><input aria-label="Pack size" type="number" min="0" step="any" inputmode="decimal" value="${d[2]}"></div>
+ <div><label class="m">Unit</label><select aria-label="Pack unit">${opts(d[3])}</select></div>
+ <div><label class="m">Amount used</label><input aria-label="Amount used" type="number" min="0" step="any" inputmode="decimal" value="${d[4]}"></div>
+ <div><label class="m">Unit</label><select aria-label="Amount unit">${opts(d[5])}</select></div>
+ <button type="button" class="x" aria-label="Remove ingredient">×</button><p class="err" hidden></p>`;
+ r.querySelector('.x').onclick=()=>{r.remove();calc()};rows.appendChild(r)}
+start.forEach(addRow);
+document.getElementById('add').onclick=()=>{addRow();rows.lastChild.querySelector('input').focus();calc()};
+document.addEventListener('input',calc);document.addEventListener('change',calc);
+const v=id=>parseFloat(document.getElementById(id).value)||0, f=x=>isFinite(x)?x.toFixed(2):'-', put=(id,x)=>document.getElementById(id).textContent=f(x);
+function calc(){let ing=0;
+ for(const r of rows.children){const i=r.querySelectorAll('input'),s=r.querySelectorAll('select'),e=r.querySelector('.err');
+  const paid=parseFloat(i[1].value),size=parseFloat(i[2].value),used=parseFloat(i[3].value),pu=U[s[0].value],uu=U[s[1].value];let msg='';
+  if([paid,size,used].every(x=>isNaN(x))){e.hidden=true;continue}
+  if(isNaN(paid)||isNaN(size)||isNaN(used))msg='Fill in price, pack size and amount used.';
+  else if(size<=0)msg='Pack size must be more than 0.';
+  else if(pu[0]!==uu[0])msg=`Pack unit (${s[0].value}) and amount unit (${s[1].value}) are different kinds. Use weight with weight, volume with volume.`;
+  e.textContent=msg;e.hidden=!msg;if(msg)continue;
+  ing+=paid/(size*pu[1])*used*uu[1]}
+ const items=v('items'),pack=v('pack')*items,time=v('mins')/60*v('wage'),batch=ing+pack+time,per=items>0?batch/items:NaN;
+ put('oIng',ing);put('oPack',pack);put('oTime',time);put('oBatch',batch);put('per',per);
+ put('p30',per/0.7);put('p50',per/0.5);put('p70',per/0.3);
+ document.getElementById('perNote').textContent=items>0?'Ingredients, packaging and your time':'Add how many items one batch makes'}
+calc();
+</script></body></html>
